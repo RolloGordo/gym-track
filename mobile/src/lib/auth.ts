@@ -2,7 +2,8 @@
 // 1) Si el usuario es anónimo, se VINCULA su cuenta a Google: mismo id, no se pierde nada.
 // 2) Si esa cuenta de Google ya existe (otro celular), se inicia sesión con ella y la app descarga sus datos.
 import type { Session } from '@supabase/supabase-js';
-import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { getExpoGoProjectConfig, isRunningInExpoGo } from 'expo';
+import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
 import { Platform } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
@@ -13,12 +14,13 @@ WebBrowser.maybeCompleteAuthSession();
 
 // Dirección de regreso según dónde corre la app:
 // Expo Go → exp(s)://<servidor>/--/auth · APK instalado → gymtrack://auth · web → http://<host>/auth
-// Expo Go no puede abrir gymtrack://, así que ahí se usa la dirección con la que se abrió el proyecto.
-const enExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient || Constants.appOwnership === 'expo';
+// Expo Go no puede abrir gymtrack://, así que ahí se usa la dirección de su servidor de desarrollo.
+// (En Expo Go del SDK 58, Constants.executionEnvironment dice "bare", por eso se usa isRunningInExpoGo.)
 function calcularRedirect(): string {
-  if (Platform.OS !== 'web' && enExpoGo && /^exps?:\/\//.test(Constants.linkingUri ?? '')) {
-    const base = Constants.linkingUri.includes('/--/') ? Constants.linkingUri.split('/--/')[0] : Constants.linkingUri.replace(/\/$/, '');
-    return `${base}/--/auth`;
+  if (Platform.OS !== 'web' && isRunningInExpoGo()) {
+    const host = Constants.expoConfig?.hostUri ?? getExpoGoProjectConfig()?.debuggerHost ?? '';
+    const seguro = /^exps:/.test(Constants.linkingUri ?? '') || /\.exp\.direct/.test(host);
+    if (host) return `${seguro ? 'exps' : 'exp'}://${host.replace(/\/$/, '')}/--/auth`;
   }
   return Linking.createURL('auth');
 }
@@ -74,7 +76,7 @@ function traducir(msg?: string): string {
 }
 
 export async function entrarConGoogle(): Promise<ResultadoGoogle> {
-  if (__DEV__) console.log(`[auth] entorno=${Constants.executionEnvironment} regreso=${redirectTo}`);
+  if (__DEV__) console.log(`[auth] expoGo=${isRunningInExpoGo()} regreso=${redirectTo}`);
   const antes = await asegurarUsuario();
   const { data: s } = await supabase.auth.getSession();
 
