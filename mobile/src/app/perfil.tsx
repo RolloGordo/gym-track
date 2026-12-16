@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useCanGoBack } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,6 +24,7 @@ function Campo({ etiqueta, valor, onChange, teclado = 'number-pad' }: { etiqueta
 export default function PerfilPantalla() {
   const { perfil, guardarPerfil } = useStore();
   const insets = useSafeAreaInsets();
+  const puedeVolver = useCanGoBack();
   const [nombre, setNombre] = useState(perfil?.nombre ?? '');
   const [objetivo, setObjetivo] = useState<Objetivo>(perfil?.objetivo ?? 'masa');
   const [lugar, setLugar] = useState<Lugar>(perfil?.lugar ?? 'gimnasio');
@@ -56,7 +57,7 @@ export default function PerfilPantalla() {
   return (
     <Pantalla>
       <Barra
-        izquierda={router.canGoBack() ? <BotonIcono d={ICONOS.atras} etiqueta="Volver" onPress={() => router.back()} /> : undefined}
+        izquierda={puedeVolver ? <BotonIcono d={ICONOS.atras} etiqueta="Volver" onPress={() => router.back()} /> : undefined}
         centro={<Text style={s.paso}>{perfil ? 'Editar perfil' : 'Paso 1 de 2'}</Text>}
       />
       <ScrollView contentContainerStyle={{ padding: 20, gap: 20, paddingBottom: 120 }} keyboardShouldPersistTaps="handled">

@@ -2,14 +2,16 @@
 // 1) Si el usuario es anónimo, se VINCULA su cuenta a Google: mismo id, no se pierde nada.
 // 2) Si esa cuenta de Google ya existe (otro celular), se inicia sesión con ella y la app descarga sus datos.
 import type { Session } from '@supabase/supabase-js';
-import { makeRedirectUri } from 'expo-auth-session';
+import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
 import { asegurarUsuario, supabase } from './supabase';
 
 WebBrowser.maybeCompleteAuthSession();
 
-export const redirectTo = makeRedirectUri({ scheme: 'gymtrack', path: 'auth' });
+// Dirección de regreso según dónde corre la app:
+// Expo Go → exp://<servidor>/--/auth · APK instalado → gymtrack://auth · web → http://<host>/auth
+export const redirectTo = Linking.createURL('auth');
 
 // Mientras dura el flujo, la ruta /auth no debe navegar ni canjear el código por su cuenta.
 export let flujoEnCurso = false;
