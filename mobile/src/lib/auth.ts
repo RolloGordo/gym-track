@@ -28,6 +28,11 @@ export const redirectTo = calcularRedirect();
 
 // Mientras dura el flujo, la ruta /auth no debe navegar ni canjear el código por su cuenta.
 export let flujoEnCurso = false;
+let alTerminar: (() => void)[] = [];
+export function esperarFinDelFlujo(): Promise<void> {
+  return flujoEnCurso ? new Promise((r) => alTerminar.push(r)) : Promise.resolve();
+}
+const pausa = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export type ResultadoGoogle =
   | { ok: true; usuarioCambio: boolean; userId: string }
@@ -61,10 +66,19 @@ export async function completarDesdeUrl(url: string): Promise<{ ok: boolean; err
 }
 
 async function abrir(url: string): Promise<{ ok: boolean; error?: string; cancelado?: boolean }> {
-  flujoEnCurso = true;
-  const r = await WebBrowser.openAuthSessionAsync(url, redirectTo).finally(() => { setTimeout(() => { flujoEnCurso = false; }, 1500); });
-  if (r.type !== 'success') return { ok: false, cancelado: true };
-  return completarDesdeUrl(r.url);
+  // En Android, el navegador anterior puede tardar en cerrarse: se reintenta unas veces.
+  for (let intento = 0; ; intento++) {
+    try {
+      const r = await WebBrowser.openAuthSessionAsync(url, redirectTo);
+      if (r.type !== 'success') return { ok: false, cancelado: true };
+      return completarDesdeUrl(r.url);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (!/already open/i.test(msg) || intento >= 4) return { ok: false, error: msg };
+      await WebBrowser.dismissBrowser().catch(() => undefined); // puede que ya no hubiera navegador
+      await pausa(700);
+    }
+  }
 }
 
 function traducir(msg?: string): string {
@@ -76,6 +90,20 @@ function traducir(msg?: string): string {
 }
 
 export async function entrarConGoogle(): Promise<ResultadoGoogle> {
+  flujoEnCurso = true;
+  try {
+    return await entrarConGoogleInterno();
+  } catch (e) {
+    return { ok: false, mensaje: traducir(e instanceof Error ? e.message : String(e)) };
+  } finally {
+    flujoEnCurso = false;
+    const esperando = alTerminar;
+    alTerminar = [];
+    esperando.forEach((r) => r());
+  }
+}
+
+async function entrarConGoogleInterno(): Promise<ResultadoGoogle> {
   if (__DEV__) console.log(`[auth] expoGo=${isRunningInExpoGo()} regreso=${redirectTo}`);
   const antes = await asegurarUsuario();
   const { data: s } = await supabase.auth.getSession();
@@ -91,6 +119,7 @@ export async function entrarConGoogle(): Promise<ResultadoGoogle> {
     if (r.cancelado) return { ok: false, mensaje: 'Inicio de sesión cancelado.' };
     // La cuenta de Google ya pertenece a otro usuario: se entra con esa cuenta.
     if (!/already|exists|linked/i.test(r.error ?? '')) return { ok: false, mensaje: traducir(r.error) };
+    await pausa(600); // dar tiempo a que Android cierre el navegador anterior
   }
 
   const { data, error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo, skipBrowserRedirect: true } });
