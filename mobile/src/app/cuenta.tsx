@@ -12,6 +12,7 @@ export default function CuentaPantalla() {
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState('');
   const [confirmarSalida, setConfirmarSalida] = useState(false);
+  const conGoogle = cuenta.conectado && !cuenta.anonimo;
 
   const google = async () => {
     setMensaje('');
@@ -49,17 +50,19 @@ export default function CuentaPantalla() {
 
         <Boton titulo="Editar mi perfil" variante="contorno" onPress={() => router.push('/perfil')} />
 
-        {cuenta.conectado && !cuenta.anonimo ? (
-          confirmarSalida ? (
-            <Tarjeta style={{ gap: 10 }}>
-              <Text style={s.texto}>Se borrarán los datos de este celular. Podrás recuperarlos entrando otra vez con Google.</Text>
-              <Boton titulo="Cerrar sesión" onPress={cerrar} />
-              <Boton titulo="Cancelar" variante="contorno" onPress={() => setConfirmarSalida(false)} />
-            </Tarjeta>
-          ) : (
-            <Boton titulo="Cerrar sesión" variante="contorno" onPress={() => setConfirmarSalida(true)} />
-          )
-        ) : null}
+        {confirmarSalida ? (
+          <Tarjeta style={{ gap: 10 }}>
+            <Text style={s.texto}>
+              {conGoogle
+                ? 'Se borrarán los datos de este celular. Podrás recuperarlos entrando otra vez con Google.'
+                : 'Tu cuenta no está vinculada a Google: si sales, no podrás recuperar este plan ni tu historial. Para conservarlos, primero toca "Vincular con Google".'}
+            </Text>
+            <Boton titulo={conGoogle ? 'Cerrar sesión' : 'Salir y borrar mis datos'} onPress={cerrar} />
+            <Boton titulo="Cancelar" variante="contorno" onPress={() => setConfirmarSalida(false)} />
+          </Tarjeta>
+        ) : (
+          <Boton titulo={conGoogle ? 'Cerrar sesión' : 'Salir y empezar de nuevo'} variante="contorno" onPress={() => setConfirmarSalida(true)} />
+        )}
       </ScrollView>
     </Pantalla>
   );

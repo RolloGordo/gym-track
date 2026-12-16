@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Barra, Pantalla, Tarjeta, Titular } from '../../components/ui';
+import { Barra, Boton, Pantalla, Tarjeta, Titular } from '../../components/ui';
 import { GLOSARIO } from '../../lib/glosario';
 import { useStore } from '../../lib/store';
 import { color, font, radius } from '../../theme';
@@ -63,6 +63,7 @@ export default function Aprende() {
         <Pressable accessibilityRole="switch" accessibilityState={{ checked: coachActivo }} onPress={() => setCoachActivo(!coachActivo)} style={{ minHeight: 44, justifyContent: 'center' }}>
           <Text style={s.suave}>Consejos del coach en las pantallas: {coachActivo ? 'activados (tocar para apagar)' : 'apagados (tocar para activar)'}</Text>
         </Pressable>
+        <Boton titulo="Mi cuenta y sesión" variante="contorno" onPress={() => router.push('/cuenta')} />
       </ScrollView>
     </Pantalla>
   );

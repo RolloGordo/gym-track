@@ -63,6 +63,10 @@ export default function Hoy() {
           en cada serie verás la columna RIR: cuántas repeticiones te quedaban antes de no poder más.
         </Pista>
 
+        <Pressable accessibilityRole="link" onPress={() => router.push('/cuenta')} hitSlop={6} style={{ minHeight: 44, justifyContent: 'center' }}>
+          <Text style={[s.saludo, { textDecorationLine: 'underline', fontSize: 14 }]}>Mi cuenta: conectar con Google o cerrar sesión</Text>
+        </Pressable>
+
         <View style={s.grid}>
           <Tarjeta style={{ flex: 1 }}>
             <Text style={s.num}>{cumplidas}/{programadas}</Text>

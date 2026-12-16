@@ -18,7 +18,7 @@ export default function PlanPantalla() {
 
   return (
     <Pantalla>
-      <Barra derecha={<Pressable accessibilityRole="button" onPress={() => router.push('/perfil')} hitSlop={8}><Text style={s.editar}>Editar perfil</Text></Pressable>} />
+      <Barra derecha={<Pressable accessibilityRole="button" onPress={() => router.push('/cuenta')} hitSlop={8}><Text style={s.editar}>Mi cuenta</Text></Pressable>} />
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 110 }}>
         <View style={{ gap: 8 }}>
           <Titular ancho="Tu plan" condensado={`(${plan.nombre.toLowerCase()})`} tamano={38} />
