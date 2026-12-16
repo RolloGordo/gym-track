@@ -3,7 +3,10 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import { responderLocal } from './coach';
 import { generarPlan, seriesEnSemana } from './generadorPlan';
 import { recomendarCarga } from './progresion';
-import { sync, vaciar } from './sync';
+import { cerrarSesion, entrarConGoogle } from './auth';
+import { descargarDatos } from './descarga';
+import { asegurarUsuario } from './supabase';
+import { reiniciarCola, sync, vaciar } from './sync';
 import type { EjercicioPlan, Evento, Mensaje, Perfil, Plan, Propuesta, Sesion, SerieLog } from './tipos';
 import { uid } from './uid';
 
@@ -17,9 +20,10 @@ type Estado = {
   coachActivo: boolean;
   pistasVistas: string[];
   ultimaRecomendacion: string;
+  sincronizadoPara: string; // id de usuario de Supabase con el que ya se subió todo el historial
 };
 
-const INICIAL: Estado = { perfil: null, plan: null, sesiones: [], series: [], eventos: [], mensajes: [], coachActivo: true, pistasVistas: [], ultimaRecomendacion: '' };
+const INICIAL: Estado = { perfil: null, plan: null, sesiones: [], series: [], eventos: [], mensajes: [], coachActivo: true, pistasVistas: [], ultimaRecomendacion: '', sincronizadoPara: '' };
 const CLAVE = 'gymtrack:estado:v1';
 
 export type ResumenSesion = { ejercicio: string; motivo: string }[];
@@ -38,6 +42,8 @@ type Api = Estado & {
   verPista: (id: string) => void;
   avanzarSemana: (n: number) => void;
   borrarTodo: () => Promise<void>;
+  conectarGoogle: () => Promise<{ ok: boolean; mensaje?: string; recuperado?: boolean }>;
+  salir: () => Promise<void>;
 };
 
 const Ctx = createContext<Api | null>(null);
@@ -53,6 +59,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .then((raw) => { if (raw) setE({ ...INICIAL, ...JSON.parse(raw) }); })
       .finally(() => { setListo(true); void vaciar(); });
   }, []);
+
+  // Si hay datos locales que nunca se subieron con el usuario actual (sin conexión, o cuenta nueva), se suben todos.
+  useEffect(() => {
+    if (!listo || !e.perfil) return;
+    let vivo = true;
+    void asegurarUsuario().then((id) => {
+      const st = ref.current;
+      if (!vivo || !id || !st.perfil || st.sincronizadoPara === id) return;
+      void sync.todo({ ...st, perfil: st.perfil });
+      setE((s) => ({ ...s, sincronizadoPara: id }));
+    });
+    return () => { vivo = false; };
+  }, [listo, e.perfil, e.sincronizadoPara]);
   useEffect(() => { if (listo) void AsyncStorage.setItem(CLAVE, JSON.stringify(e)); }, [e, listo]);
 
   const set = useCallback((f: (s: Estado) => Partial<Estado>) => setE((s) => ({ ...s, ...f(s) })), []);
@@ -167,6 +186,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     verPista: (id) => set((s) => ({ pistasVistas: s.pistasVistas.includes(id) ? s.pistasVistas : [...s.pistasVistas, id] })),
     avanzarSemana: (n) => set((s) => (s.plan ? { plan: { ...s.plan, semanaActual: Math.min(s.plan.semanas, Math.max(1, n)) } } : {})),
     borrarTodo: async () => { await AsyncStorage.removeItem(CLAVE); setE(INICIAL); },
+    conectarGoogle: async () => {
+      const r = await entrarConGoogle();
+      if (!r.ok) return { ok: false, mensaje: r.mensaje };
+      if (!r.usuarioCambio) return { ok: true }; // cuenta anónima vinculada: mismo usuario, mismos datos
+      await reiniciarCola();
+      const datos = await descargarDatos(r.userId);
+      if (datos) {
+        setE((s) => ({ ...INICIAL, ...datos, eventos: [], pistasVistas: s.pistasVistas, sincronizadoPara: r.userId }));
+        return { ok: true, recuperado: true };
+      }
+      setE((s) => ({ ...s, sincronizadoPara: '' })); // cuenta de Google nueva: se sube lo local
+      return { ok: true };
+    },
+    salir: async () => {
+      await cerrarSesion();
+      await reiniciarCola();
+      await AsyncStorage.removeItem(CLAVE);
+      setE(INICIAL);
+    },
   }), [e, listo, guardarPerfil, iniciarSesion, sesionAbierta, confirmarSerie, registrarEvento, terminarSesion, preguntar, resolverPropuesta, set]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;

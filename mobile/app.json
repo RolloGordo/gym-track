@@ -33,7 +33,8 @@
           "image": "./assets/icon.png",
           "imageWidth": 120
         }
-      ]
+      ],
+      "expo-web-browser"
     ],
     "scheme": "gymtrack",
     "backgroundColor": "#260212",

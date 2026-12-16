@@ -1,13 +1,25 @@
 import { Redirect, router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 import { Boton, Pantalla } from '../components/ui';
 import { useStore } from '../lib/store';
 import { color, font } from '../theme';
 
 export default function Bienvenida() {
-  const { perfil } = useStore();
-  if (perfil) return <Redirect href="/hoy" />;
+  const { perfil, conectarGoogle } = useStore();
+  const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState('');
+  if (perfil && !cargando) return <Redirect href="/hoy" />;
+
+  const google = async () => {
+    setError('');
+    setCargando(true);
+    const r = await conectarGoogle();
+    setCargando(false);
+    if (!r.ok) { setError(r.mensaje ?? 'No se pudo iniciar sesión.'); return; }
+    router.replace(r.recuperado ? '/hoy' : '/perfil');
+  };
   return (
     <Pantalla>
       <View style={s.centro}>
@@ -26,6 +38,10 @@ export default function Bienvenida() {
           Te armamos un plan según tu objetivo y el equipo que tienes. Cada serie llega precargada: solo confirmas, y la carga de la próxima sesión se ajusta sola.
         </Text>
         <Boton titulo="Crear mi plan" grande style={{ alignSelf: 'stretch', marginTop: 28 }} onPress={() => router.push('/perfil')} />
+        <Boton titulo={cargando ? 'Conectando…' : 'Continuar con Google'} variante="contorno" deshabilitado={cargando} style={{ alignSelf: 'stretch', marginTop: 10 }} onPress={google} />
+        {cargando ? <ActivityIndicator color={color.rosa} style={{ marginTop: 12 }} /> : null}
+        {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
+        <Text style={s.nota}>Con Google recuperas tu plan e historial si cambias de celular.</Text>
       </View>
     </Pantalla>
   );
@@ -38,4 +54,6 @@ const s = StyleSheet.create({
   ancho: { fontFamily: font.ancha, fontSize: 60, color: color.rojo, lineHeight: 66 },
   condensado: { fontFamily: font.condensada, fontSize: 58, color: color.rojo, lineHeight: 68 },
   texto: { fontFamily: font.texto, fontSize: 16, lineHeight: 23, color: color.rosa, textAlign: 'center', marginTop: 20, maxWidth: 320 },
+  nota: { fontFamily: font.texto, fontSize: 13, lineHeight: 18, color: color.rosa, textAlign: 'center', marginTop: 12 },
+  error: { fontFamily: font.textoBold, fontSize: 14, lineHeight: 20, color: color.blanco, textAlign: 'center', marginTop: 12 },
 });

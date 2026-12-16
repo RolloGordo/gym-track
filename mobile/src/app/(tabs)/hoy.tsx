@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Barra, Boton, Pantalla, Pista, Tarjeta, Titular } from '../../components/ui';
 import { seriesEnSemana } from '../../lib/generadorPlan';
 import { fmtKg } from '../../lib/progresion';
@@ -25,7 +25,16 @@ export default function Hoy() {
 
   return (
     <Pantalla>
-      <Barra derecha={<Text style={s.semana}>Semana {semana} de {plan.semanas}</Text>} />
+      <Barra
+        derecha={
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Text style={s.semana}>Semana {semana} de {plan.semanas}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Tu cuenta" onPress={() => router.push('/cuenta')} hitSlop={6} style={s.avatar}>
+              <Text style={s.avatarTexto}>{(perfil.nombre || 'Tú').charAt(0).toUpperCase()}</Text>
+            </Pressable>
+          </View>
+        }
+      />
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 110 }}>
         {dia ? (
           <>
@@ -71,6 +80,8 @@ export default function Hoy() {
 
 const s = StyleSheet.create({
   semana: { fontFamily: font.texto, fontSize: 13, color: color.rosa },
+  avatar: { width: 38, height: 38, borderRadius: 19, backgroundColor: color.burdeos, borderWidth: 1, borderColor: color.rosa, alignItems: 'center', justifyContent: 'center' },
+  avatarTexto: { fontFamily: font.textoBold, fontSize: 15, color: color.blanco },
   saludo: { fontFamily: font.texto, fontSize: 16, color: color.rosa },
   fila: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 11, gap: 10 },
   divisor: { borderBottomWidth: 1, borderBottomColor: color.burdeosOscuro },
