@@ -2,7 +2,9 @@
 // 1) Si el usuario es anónimo, se VINCULA su cuenta a Google: mismo id, no se pierde nada.
 // 2) Si esa cuenta de Google ya existe (otro celular), se inicia sesión con ella y la app descarga sus datos.
 import type { Session } from '@supabase/supabase-js';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Linking from 'expo-linking';
+import { Platform } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
 import { asegurarUsuario, supabase } from './supabase';
@@ -10,8 +12,17 @@ import { asegurarUsuario, supabase } from './supabase';
 WebBrowser.maybeCompleteAuthSession();
 
 // Dirección de regreso según dónde corre la app:
-// Expo Go → exp://<servidor>/--/auth · APK instalado → gymtrack://auth · web → http://<host>/auth
-export const redirectTo = Linking.createURL('auth');
+// Expo Go → exp(s)://<servidor>/--/auth · APK instalado → gymtrack://auth · web → http://<host>/auth
+// Expo Go no puede abrir gymtrack://, así que ahí se usa la dirección con la que se abrió el proyecto.
+const enExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient || Constants.appOwnership === 'expo';
+function calcularRedirect(): string {
+  if (Platform.OS !== 'web' && enExpoGo && /^exps?:\/\//.test(Constants.linkingUri ?? '')) {
+    const base = Constants.linkingUri.includes('/--/') ? Constants.linkingUri.split('/--/')[0] : Constants.linkingUri.replace(/\/$/, '');
+    return `${base}/--/auth`;
+  }
+  return Linking.createURL('auth');
+}
+export const redirectTo = calcularRedirect();
 
 // Mientras dura el flujo, la ruta /auth no debe navegar ni canjear el código por su cuenta.
 export let flujoEnCurso = false;
@@ -63,6 +74,7 @@ function traducir(msg?: string): string {
 }
 
 export async function entrarConGoogle(): Promise<ResultadoGoogle> {
+  if (__DEV__) console.log(`[auth] entorno=${Constants.executionEnvironment} regreso=${redirectTo}`);
   const antes = await asegurarUsuario();
   const { data: s } = await supabase.auth.getSession();
 
