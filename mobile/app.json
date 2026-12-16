@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "GymTrack",
+    "slug": "gymtrack",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.rollogordo.gymtrack"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#260212",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.rollogordo.gymtrack"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#260212",
+          "image": "./assets/icon.png",
+          "imageWidth": 120
+        }
+      ]
+    ],
+    "scheme": "gymtrack",
+    "backgroundColor": "#260212",
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>GymTrack — Tu plan</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#ffc7c6}a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 16px;border-radius:15px;background:#e10600;color:#fff;font-family:Archivo,sans-serif;font-weight:700;font-size:16px;font-stretch:75%;letter-spacing:.03em;text-transform:uppercase;text-decoration:none;border:1px solid #e10600;cursor:pointer;box-sizing:border-box}
+.btn:hover{background:#ff2a1f;color:#fff}
+.ghost{background:transparent;border-color:#fff}.ghost:hover{background:#4f0423}
+.wk{min-width:44px;min-height:44px;border-radius:15px;border:1px solid #7a1a40;background:transparent;color:#ffc7c6;font-family:Archivo,sans-serif;font-weight:700;font-size:15px;cursor:pointer;flex:none}
+.wk.on{background:#e10600;border-color:#e10600;color:#fff}
+.day{display:flex;align-items:center;gap:14px;padding:9px 14px;background:#4f0423;border:1px solid #000;border-radius:12px;color:#fff;text-decoration:none}
+.day:hover{border-color:#ffc7c6;color:#fff}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:56px;padding:6px 0;color:#ffc7c6;text-decoration:none;font-size:11px;font-weight:600}
+.tab:hover{color:#fff}
+a:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#260212;color:#fff;font-family:Archivo,sans-serif;display:flex;flex-direction:column;box-sizing:border-box">
+<header style="margin:12px 12px 0;height:52px;background:#000;border-radius:15px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px">
+<span style="font-weight:900;font-stretch:62%;font-size:26px;letter-spacing:.02em;color:#e10600">GYMTRACK</span>
+<span style="font-size:13px;color:#ffc7c6;padding-right:8px">Paso 2 de 2</span>
+</header>
+
+<div style="flex:1;padding:18px 20px 100px;display:flex;flex-direction:column;gap:14px;overflow:hidden">
+<div>
+<h1 style="margin:0;color:#e10600;text-transform:uppercase;font-weight:900;line-height:.84">
+<span style="display:block;font-stretch:125%;font-size:38px">Tu plan</span>
+<span style="display:block;font-stretch:62%;font-size:40px">(torso / pierna)</span>
+</h1>
+<p style="margin:8px 0 0;font-size:15px;color:#ffc7c6">12 semanas, 4 días, hipertrofia en gimnasio</p>
+</div>
+
+<div style="background:#4f0423;border:1px solid #000;border-radius:12px;padding:14px;display:flex;gap:12px">
+<div style="width:34px;height:34px;flex:none;border-radius:50%;background:#e10600;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></div>
+<p style="margin:0;font-size:14px;line-height:1.45">Torso/pierna porque entrenas 4 días con barra y máquinas. Trabajas de 8 a 12 reps; al llegar a 12 en todas las series, subo la carga 2.5 a 5 %.</p>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:baseline">
+<h2 style="margin:0;font-size:16px;font-weight:700">Semana {{week}}</h2>
+<span style="font-size:13px;color:#ffc7c6">{{weekNote}}</span>
+</div>
+<div style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px">
+<sc-for list="{{weeks}}" as="w" hint-placeholder-count="12"><button class="{{w.cls}}" aria-label="Semana {{w.n}}" onClick="{{w.pick}}">{{w.n}}</button></sc-for>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="4">
+<a class="day" href="Sesion.dc.html">
+<span style="width:44px;flex:none;font-weight:900;font-stretch:62%;font-size:24px;color:#e10600;text-transform:uppercase">{{d.dow}}</span>
+<span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-weight:700;font-size:16px">{{d.name}}</span><span style="font-size:13px;color:#ffc7c6">{{d.meta}}</span></span>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffc7c6" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>
+</a>
+</sc-for>
+</div>
+
+<div style="display:flex;gap:8px">
+<a href="Asistente.dc.html" class="btn" style="flex:1.4">Pedir ajuste a la IA</a>
+<a href="Hoy.dc.html" class="btn ghost" style="flex:1">Empezar</a>
+</div>
+</div>
+
+<nav aria-label="Navegación principal" style="position:absolute;left:12px;right:12px;bottom:12px;height:64px;background:#000;border-radius:15px;display:flex;align-items:center;justify-content:space-around">
+<a class="tab" href="Hoy.dc.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Hoy</a>
+<a class="tab" href="Plan.dc.html" aria-current="page" style="color:#fff"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e10600" stroke-width="2.4" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Plan</a>
+<a href="Asistente.dc.html" aria-label="Abrir coach" style="width:56px;height:56px;margin-top:-30px;border-radius:50%;background:#e10600;border:4px solid #260212;display:flex;align-items:center;justify-content:center;color:#fff"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></a>
+<a class="tab" href="Progreso.dc.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 16l4-5 4 3 6-8"/></svg>Progreso</a>
+<a class="tab" href="Aprende.dc.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h14"/></svg>Aprende</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p){ super(p); this.state = { week: 3 }; }
+renderVals() {
+const w = this.state.week;
+const deload = w === 6 || w === 12;
+const sets = deload ? '2 series' : (w > 8 ? '4 series' : '3 series');
+return {
+week: w,
+weekNote: deload ? 'Descarga: menos volumen para recuperar' : (w < 3 ? 'Completada' : (w === 3 ? 'En curso' : 'Próxima')),
+weeks: Array.from({ length: 12 }, (_, i) => ({ n: i + 1, cls: i + 1 === w ? 'wk on' : 'wk', pick: () => this.setState({ week: i + 1 }) })),
+days: [
+{ dow: 'Lun', name: 'Torso A', meta: '5 ejercicios, ' + sets + ', 55 min' },
+{ dow: 'Mar', name: 'Pierna A', meta: '5 ejercicios, ' + sets + ', 60 min' },
+{ dow: 'Jue', name: 'Torso B', meta: '5 ejercicios, ' + sets + ', 55 min' },
+{ dow: 'Vie', name: 'Pierna B', meta: '4 ejercicios, ' + sets + ', 50 min' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

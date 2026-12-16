@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>GymTrack — Registro de la sesión</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#ffc7c6}a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 16px;border-radius:15px;background:#e10600;color:#fff;font-family:Archivo,sans-serif;font-weight:700;font-size:16px;font-stretch:75%;letter-spacing:.03em;text-transform:uppercase;text-decoration:none;border:1px solid #e10600;cursor:pointer;box-sizing:border-box}
+.btn:hover{background:#ff2a1f;color:#fff}
+.ghost{background:transparent;border-color:#fff}.ghost:hover{background:#4f0423}
+.step{width:32px;height:44px;border:0;background:transparent;color:#ffc7c6;font-size:22px;font-weight:700;cursor:pointer;font-family:Archivo,sans-serif}
+.step:hover{color:#fff}
+.ok{width:48px;height:48px;border-radius:15px;border:0;background:#e10600;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ok:hover{background:#ff2a1f}
+.q{min-width:44px;min-height:44px;border:0;background:transparent;color:#ffc7c6;font-family:Archivo,sans-serif;font-size:13px;font-weight:700;cursor:pointer;text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#260212;color:#fff;font-family:Archivo,sans-serif;display:flex;flex-direction:column;box-sizing:border-box">
+<header style="margin:12px 12px 0;height:52px;background:#000;border-radius:15px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 4px">
+<a href="Hoy.dc.html" aria-label="Volver al inicio" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<span style="font-size:15px;font-weight:700">Torso A</span>
+<span style="font-size:14px;color:#ffc7c6">Ejercicio {{exNum}} de 5</span>
+</header>
+
+<div style="flex:1;padding:18px 16px 16px;display:flex;flex-direction:column;gap:14px">
+<h1 style="margin:0;color:#e10600;text-transform:uppercase;font-weight:900;font-stretch:125%;font-size:40px;line-height:.86">{{exName}}</h1>
+
+<div style="background:#4f0423;border:1px solid #000;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffc7c6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M4 17l6-6 4 4 6-8"/><path d="M14 7h6v6"/></svg>
+<p style="margin:0;font-size:14px;line-height:1.4">{{reco}}</p>
+</div>
+
+<div role="table" aria-label="Series del ejercicio" style="display:flex;flex-direction:column;gap:6px">
+<div role="row" style="display:grid;grid-template-columns:40px 70px 1fr 64px 52px;align-items:center;padding:0 6px;font-size:13px;color:#ffc7c6">
+<span role="columnheader">Serie</span><span role="columnheader">kg</span><span role="columnheader" style="text-align:center">Reps</span>
+<span role="columnheader" style="display:flex;align-items:center;justify-content:center"><button class="q" onClick="{{openRir}}" aria-label="Qué es RIR">RIR ?</button></span>
+<span role="columnheader" style="text-align:center">Listo</span>
+</div>
+<sc-for list="{{sets}}" as="s" hint-placeholder-count="3">
+<div role="row" style="display:grid;grid-template-columns:40px 70px 1fr 64px 52px;align-items:center;min-height:60px;padding:0 6px;border-radius:12px;border:1px solid {{s.border}};background:{{s.bg}}">
+<span role="cell" style="font-weight:900;font-stretch:62%;font-size:26px;color:{{s.numColor}}">{{s.n}}</span>
+<span role="cell" style="font-size:18px;font-weight:700">{{s.kg}}</span>
+<span role="cell" style="display:flex;align-items:center;justify-content:center;gap:2px">
+<sc-if value="{{s.active}}" hint-placeholder-val="{{ false }}"><button class="step" aria-label="Una repetición menos" onClick="{{s.less}}">−</button></sc-if>
+<span style="font-size:20px;font-weight:800;min-width:26px;text-align:center">{{s.reps}}</span>
+<sc-if value="{{s.active}}" hint-placeholder-val="{{ false }}"><button class="step" aria-label="Una repetición más" onClick="{{s.more}}">+</button></sc-if>
+</span>
+<span role="cell" style="text-align:center;font-size:18px;font-weight:700">{{s.rir}}</span>
+<span role="cell" style="display:flex;justify-content:center">
+<sc-if value="{{s.active}}" hint-placeholder-val="{{ false }}"><button class="ok" aria-label="Confirmar serie {{s.n}}" onClick="{{s.confirm}}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></button></sc-if>
+<sc-if value="{{s.done}}" hint-placeholder-val="{{ false }}"><svg role="img" aria-label="Guardada" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffc7c6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></sc-if>
+</span>
+</div>
+</sc-for>
+<p style="margin:2px 6px 0;font-size:12px;color:#ffc7c6">{{saved}}</p>
+</div>
+
+<sc-if value="{{resting}}" hint-placeholder-val="{{ false }}">
+<div style="background:#e10600;border-radius:15px;padding:12px 8px 12px 16px;display:flex;align-items:center;justify-content:space-between">
+<div><p style="margin:0;font-size:14px;font-weight:600">Descanso</p><p style="margin:0;font-weight:900;font-stretch:62%;font-size:46px;line-height:.95">{{restText}}</p></div>
+<button class="btn ghost" style="min-height:44px" onClick="{{skipRest}}">Saltar</button>
+</div>
+</sc-if>
+
+<sc-if value="{{coachOn}}" hint-placeholder-val="{{ true }}">
+<div style="background:#ffc7c6;color:#260212;border-radius:15px;padding:12px 14px;border:1px solid #000">
+<p style="margin:0;font-size:14px;line-height:1.4"><strong>Coach:</strong> {{coachTip}}</p>
+</div>
+</sc-if>
+
+<div style="margin-top:auto;display:flex;gap:8px">
+<a href="Progreso.dc.html" class="btn ghost" style="flex:1">Terminar</a>
+<button class="btn" style="flex:1.6" onClick="{{nextEx}}">Siguiente ejercicio</button>
+</div>
+</div>
+
+<sc-if value="{{rirOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end">
+<div role="dialog" aria-label="Qué es RIR" style="width:100%;background:#4f0423;border-top:1px solid #000;border-radius:24px 24px 0 0;padding:22px 20px 28px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box">
+<h2 style="margin:0;color:#e10600;text-transform:uppercase;font-weight:900;font-stretch:62%;font-size:44px;line-height:.9">RIR (reps en reserva)</h2>
+<p style="margin:0;font-size:15px;line-height:1.5">Cuántas repeticiones más podías hacer con buena técnica al terminar la serie. RIR 0 es el fallo; RIR 2 significa que te quedaban dos.</p>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#ffc7c6">Para ganar músculo, la mayoría de series deberían terminar entre RIR 1 y 3.</p>
+<button class="btn" onClick="{{closeRir}}">Entendido</button>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p){ super(p); this.state = this.fresh(0); this.state.rirOpen = false; }
+fresh(ex){
+const data = [
+{ name:'Press banca', kg:62.5, reco:'Carga sugerida: 62.5 kg (+2.5 kg). La sesión pasada hiciste 12, 12 y 12 con 60 kg.' },
+{ name:'Remo con barra', kg:55, reco:'Carga sugerida: 55 kg, objetivo 11 reps. La sesión pasada hiciste 10, 10 y 9.' }
+][ex % 2];
+return { ex, rest:0, saved:'', sets:[0,1,2].map(i => ({ kg:data.kg, reps:ex % 2 ? 11 : 12, rir:2, done: ex === 0 && i === 0, at:'' })) };
+}
+componentWillUnmount(){ clearInterval(this.timer); }
+startRest(){
+clearInterval(this.timer);
+this.setState({ rest: 90 });
+this.timer = setInterval(() => {
+const r = this.state.rest - 1;
+if (r <= 0) { clearInterval(this.timer); this.setState({ rest:0 }); } else this.setState({ rest:r });
+}, 1000);
+}
+renderVals() {
+const s = this.state;
+const names = ['Press banca','Remo con barra'];
+const recos = ['Carga sugerida: 62.5 kg (+2.5 kg). La sesión pasada hiciste 12, 12 y 12 con 60 kg.','Carga sugerida: 55 kg, objetivo 11 reps. La sesión pasada hiciste 10, 10 y 9.'];
+const activeIdx = s.sets.findIndex(x => !x.done);
+const upd = (i, patch) => this.setState({ sets: s.sets.map((x, j) => j === i ? Object.assign({}, x, patch) : x) });
+const allDone = activeIdx === -1;
+const hit = s.sets.every(x => x.reps >= 12);
+return {
+exNum: s.ex + 1,
+exName: names[s.ex % 2],
+reco: recos[s.ex % 2],
+sets: s.sets.map((x, i) => ({
+n: i + 1, kg: x.kg, reps: x.reps, rir: x.rir, done: x.done, active: i === activeIdx,
+bg: i === activeIdx ? '#4f0423' : 'transparent',
+border: i === activeIdx ? '#ffc7c6' : (x.done ? '#4f0423' : '#3a0219'),
+numColor: i === activeIdx ? '#e10600' : '#ffc7c6',
+less: () => upd(i, { reps: Math.max(0, x.reps - 1) }),
+more: () => upd(i, { reps: x.reps + 1 }),
+confirm: () => {
+const t = new Date().toLocaleTimeString('es-PE');
+this.setState({ sets: s.sets.map((y, j) => j === i ? Object.assign({}, y, { done:true, at:t }) : y), saved: 'Serie ' + (i + 1) + ' guardada a las ' + t + ' con un toque.' });
+if (i < 2) this.startRest();
+}
+})),
+saved: s.saved || 'Las series vienen precargadas. Si hiciste lo indicado, solo toca el visto.',
+resting: s.rest > 0,
+restText: Math.floor(s.rest / 60) + ':' + String(s.rest % 60).padStart(2, '0'),
+skipRest: () => { clearInterval(this.timer); this.setState({ rest:0 }); },
+coachOn: !s.rest,
+coachTip: allDone ? (hit ? 'Llegaste a 12 en todas las series: la próxima sesión subo la carga.' : 'Bien registrado. Mantengo la carga y te pido una repetición más la próxima vez.') : 'Si llegas a 12 repeticiones en las 3 series, la próxima sesión subimos la carga.',
+rirOpen: s.rirOpen,
+openRir: () => this.setState({ rirOpen:true }),
+closeRir: () => this.setState({ rirOpen:false }),
+nextEx: () => { clearInterval(this.timer); this.setState(Object.assign(this.fresh(s.ex + 1), { rirOpen:false })); }
+};
+}
+}
+</script>
+</body>
+</html>

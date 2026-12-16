@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>GymTrack — Bienvenida</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#ffc7c6}a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:15px;background:#e10600;color:#fff;font-family:Archivo,sans-serif;font-weight:700;font-size:17px;font-stretch:75%;letter-spacing:.03em;text-transform:uppercase;text-decoration:none;border:1px solid #e10600;cursor:pointer;box-sizing:border-box}
+.btn:hover{background:#ff2a1f;color:#fff}
+.ghost{background:transparent;border-color:#fff}
+.ghost:hover{background:#4f0423}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#260212;color:#fff;font-family:Archivo,sans-serif;display:flex;flex-direction:column;box-sizing:border-box">
+<header style="margin:12px 12px 0;height:52px;background:#000;border-radius:15px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px">
+<span style="font-weight:900;font-stretch:62%;font-size:26px;letter-spacing:.02em;color:#e10600">GYMTRACK</span>
+<a href="Hoy.dc.html" class="btn ghost" style="min-height:36px;font-size:14px;padding:6px 14px">Entrar</a>
+</header>
+
+<main style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 20px;text-align:center">
+<p style="margin:0 0 18px;font-size:15px;font-weight:600;color:#ffc7c6;font-stretch:80%;letter-spacing:.04em">◂ TU PLAN LO ARMA LA IA ▸</p>
+<h1 style="margin:0;display:flex;flex-direction:column;align-items:center;color:#e10600;text-transform:uppercase">
+<span style="font-weight:900;font-stretch:125%;font-size:58px;line-height:.82;letter-spacing:.01em">Entrena</span>
+<svg aria-hidden="true" width="230" height="46" viewBox="0 0 230 46" style="margin:10px 0 8px">
+<rect x="6" y="20" width="218" height="6" rx="3" fill="#ffc7c6"/>
+<rect x="22" y="4" width="14" height="38" rx="4" fill="#e10600"/>
+<rect x="38" y="10" width="10" height="26" rx="3" fill="#e10600"/>
+<rect x="194" y="4" width="14" height="38" rx="4" fill="#e10600"/>
+<rect x="182" y="10" width="10" height="26" rx="3" fill="#e10600"/>
+</svg>
+<span style="font-weight:900;font-stretch:62%;font-size:62px;line-height:.82;letter-spacing:.01em">(con datos)</span>
+</h1>
+<p style="margin:26px 0 0;max-width:310px;font-size:16px;line-height:1.45;color:#ffc7c6">Te armamos un plan según tu objetivo y el equipo que tienes. Cada serie llega precargada: solo confirmas, y la carga de la próxima sesión se ajusta sola.</p>
+<div style="display:flex;gap:10px;margin-top:30px">
+<a href="Perfil.dc.html" class="btn">Crear mi plan</a>
+<a href="Hoy.dc.html" class="btn ghost">Ya tengo cuenta</a>
+</div>
+</main>
+
+<footer style="padding:0 24px 28px;display:flex;justify-content:center">
+<p style="margin:0;font-size:12px;color:#ffc7c6;opacity:.85">Prototipo de tesis. Los datos que ves son de ejemplo.</p>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
